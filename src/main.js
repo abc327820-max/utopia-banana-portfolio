@@ -1358,23 +1358,39 @@ function setupTicker() {
   const list = manifest.banner || [];
   if (!list.length) return;
 
-  const glass = world.getObjectByName('R23 dark glass screen');
-  if (!glass) return;
-  glass.updateWorldMatrix(true, false);
-  const win = new THREE.Box3().setFromObject(glass);
-
-  /* the window of the sign is the glass itself */
-  const planes = [
-    new THREE.Plane(new THREE.Vector3(1, 0, 0), -win.min.x),
-    new THREE.Plane(new THREE.Vector3(-1, 0, 0), win.max.x),
-    new THREE.Plane(new THREE.Vector3(0, 1, 0), -win.min.y),
-    new THREE.Plane(new THREE.Vector3(0, -1, 0), win.max.y),
-  ];
-
   /* 灯牌文字由网页自绘：模型里挤出的旧字不会随代码改动，所以这里保留旧
      网格的位置与滑动轨迹，只把几何和材质换成一张文字贴图。改文案只需动
      data.js 里的 SITE.tickerText。 */
-  const texture = T.tickerTexture(SITE.tickerText);
+  /* 先取一块旧网格量出横槽的真实宽高比，让贴图画布跟随这个比例，
+     避免文字在扁长平面里被横向拉伸。 */
+  const first = world.getObjectByName((manifest.banner || [])[0]?.name);
+  let aspect = 9.2;
+  if (first && first.isMesh) {
+    first.updateWorldMatrix(true, false);
+    const fb = new THREE.Box3().setFromObject(first);
+    const fs = fb.getSize(new THREE.Vector3());
+    aspect = Math.max(fs.x, 0.2) / Math.max(fs.y, 0.02);
+  }
+  const texture = T.tickerTexture(SITE.tickerText, aspect);
+
+  /* 黑色横槽的内窗是 "R23 dark glass screen"。跑马灯左右滑动时，滑出
+     玻璃窗的字必须裁掉，不能露到红色机身面板上；用内窗世界包围盒建四
+     个裁剪平面，并内缩一点点避免文字贴到边框线上。 */
+  const glass = world.getObjectByName('R23 dark glass screen');
+  let planes = null;
+  if (glass) {
+    glass.updateWorldMatrix(true, false);
+    const win = new THREE.Box3().setFromObject(glass);
+    const inset = 0.004;
+    const x0 = win.min.x + inset, x1 = win.max.x - inset;
+    const y0 = win.min.y + inset, y1 = win.max.y - inset;
+    planes = [
+      new THREE.Plane(new THREE.Vector3(1, 0, 0), -x0),
+      new THREE.Plane(new THREE.Vector3(-1, 0, 0), x1),
+      new THREE.Plane(new THREE.Vector3(0, 1, 0), -y0),
+      new THREE.Plane(new THREE.Vector3(0, -1, 0), y1),
+    ];
+  }
 
   S.ticker = [];
   for (const entry of list) {
@@ -1385,11 +1401,14 @@ function setupTicker() {
     const box = new THREE.Box3().setFromObject(mesh);
     const size = box.getSize(new THREE.Vector3());
 
+    /* 旧挤出文字自带 90° 节点旋转，新平面默认正面朝 +Z，不能沿用这个旋转，
+       否则平面会平躺藏进机身里。位置仍沿用旧网格的局部位置。 */
     mesh.geometry.dispose();
     mesh.geometry = new THREE.PlaneGeometry(
       Math.max(size.x, 0.2),
-      Math.max(size.y, 0.08),
+      Math.max(size.y, 0.02),
     );
+    mesh.rotation.set(0, 0, 0);
     mesh.scale.set(1, 1, 1);
     mesh.material = new THREE.MeshBasicMaterial({
       map: texture,
