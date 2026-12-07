@@ -1371,33 +1371,38 @@ function setupTicker() {
     new THREE.Plane(new THREE.Vector3(0, -1, 0), win.max.y),
   ];
 
-  /* a backlit sign is a warm white, not a blue one */
-  const mat = new THREE.MeshStandardMaterial({
-    color: 0xffe9bd,
-    emissive: new THREE.Color(0xffc96e),
-    emissiveIntensity: 1.55,
-    roughness: 0.45,
-    metalness: 0.0,
-    clippingPlanes: planes,
-    clipShadows: false,
-  });
+  /* 灯牌文字由网页自绘：模型里挤出的旧字不会随代码改动，所以这里保留旧
+     网格的位置与滑动轨迹，只把几何和材质换成一张文字贴图。改文案只需动
+     data.js 里的 SITE.tickerText。 */
+  const texture = T.tickerTexture(SITE.tickerText);
 
   S.ticker = [];
   for (const entry of list) {
     const mesh = world.getObjectByName(entry.name);
     if (!mesh || !mesh.isMesh) continue;
 
-    mesh.material = mat;
+    mesh.updateWorldMatrix(true, false);
+    const box = new THREE.Box3().setFromObject(mesh);
+    const size = box.getSize(new THREE.Vector3());
+
+    mesh.geometry.dispose();
+    mesh.geometry = new THREE.PlaneGeometry(
+      Math.max(size.x, 0.2),
+      Math.max(size.y, 0.08),
+    );
+    mesh.scale.set(1, 1, 1);
+    mesh.material = new THREE.MeshBasicMaterial({
+      map: texture,
+      transparent: true,
+      clippingPlanes: planes,
+      clipShadows: false,
+      toneMapped: false,
+      side: THREE.DoubleSide,
+    });
     mesh.castShadow = false;
     mesh.receiveShadow = false;
     mesh.userData.noOutline = true;
 
-    /* The type is already a flat plate in the .blend, lying a millimetre in
-       front of the glass — it is the picture on the screen, not a solid that
-       pokes through it.  So it is left exactly where it is: flattening it
-       here would grow it (the node carries its own scale) and push it off
-       the glass, and then it floats in front of the machine instead of
-       glowing inside the screen. */
     S.ticker.push({ mesh, entry });
   }
   renderer.localClippingEnabled = true;

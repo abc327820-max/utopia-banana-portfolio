@@ -26,6 +26,7 @@ export const SITE = {
   brandSub: 'UTOPIA BANANA · PORTFOLIO 2026', // 顶栏右侧英文副标题
   bootMark: '自動作品機',                 // 开场loading画面中央的大字
   bootNote: '正在点亮街角…',              // 开场大字下面的一行提示
+  tickerText: '哈哈哈作品',               // 贩卖机屏幕里左右滚动的灯牌文字
 };
 
 export const ROWS = 5;

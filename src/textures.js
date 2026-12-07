@@ -116,6 +116,28 @@ function roundRect(ctx, x, y, w, h, r) {
 
 /* ==================================================== MACHINE: PRICE RAIL == */
 
+/**
+ * 贩卖机屏幕里左右滚动的灯牌文字。
+ * 模型里烘焙的旧挤出文字不会随代码改变，所以这里把它换成一张网页自绘的
+ * 透明贴图；以后改文案只动 data.js 里的 SITE.tickerText 即可。
+ */
+export function tickerTexture(text) {
+  const W = 1024, H = 160;
+  const [c, ctx] = cvs(W, H);
+  ctx.clearRect(0, 0, W, H);
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  const s = fit(ctx, text, W - 80, 84, 700);
+  ctx.font = `700 ${s}px ${FONT}`;
+  ctx.lineJoin = 'round';
+  ctx.strokeStyle = 'rgba(20,12,4,.85)';
+  ctx.lineWidth = Math.max(4, s * 0.16);
+  ctx.strokeText(text, W / 2, H / 2);
+  ctx.fillStyle = '#ffe9bd';
+  ctx.fillText(text, W / 2, H / 2);
+  return tex(c, { wrap: true });
+}
+
 const SLOT_LETTERS = ['A', 'B', 'C', 'D', 'E'];
 
 /**
