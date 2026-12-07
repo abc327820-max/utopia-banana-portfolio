@@ -15,6 +15,19 @@
  * `sub` 是货道印刷用的英文标题，必须与 Blender 场景里的贴纸一致。
  */
 
+/**
+ * SITE — 站点级文案（改名字、副标题、开场大字只改这一块即可）。
+ * 这几项会在网页打开时自动写进顶栏、开场画面和浏览器标签页，
+ * 不用再去 index.html 里找。
+ */
+export const SITE = {
+  title: '自動作品機 — 作品集',          // 浏览器标签页上的文字
+  brandCn: '乌托邦的香蕉',                // 顶栏左侧中文名
+  brandSub: 'UTOPIA BANANA · PORTFOLIO 2026', // 顶栏右侧英文副标题
+  bootMark: '自動作品機',                 // 开场loading画面中央的大字
+  bootNote: '正在点亮街角…',              // 开场大字下面的一行提示
+};
+
 export const ROWS = 5;
 export const COLS = 5;
 export const PRICE = ['¥120', '¥150', '¥160', '¥140', '¥100'];
@@ -149,7 +162,6 @@ const BASE_WORKS = [
 
 export const WORKS = BASE_WORKS.map((w, i) => ({
   ...w,
-  ...(i>=5&&i<10?{title:['午夜','城市','记忆','梦境','流年'][i-5],sub:['MIDNIGHT','CITY','MEMORY','DREAM','PASSING YEARS'][i-5]}:{}),
   code: `${String.fromCharCode(65 + Math.floor(i / COLS))}${(i % COLS) + 1}`,
 }));
 

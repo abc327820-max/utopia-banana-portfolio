@@ -63,7 +63,7 @@ import { createPrompts } from './prompt3d.js';
 import { OverlayPass } from './overlaypass.js';
 import { buildLampGlow } from './haze.js';
 import * as T from './textures.js';
-import { COLS, PRICE, CATEGORIES, WORKS, PROFILE, workAt, worksOf } from './data.js';
+import { COLS, PRICE, CATEGORIES, WORKS, PROFILE, SITE, workAt, worksOf } from './data.js';
 import { DofShader } from './dof.js';
 import { createDiag } from './diag.js';
 import { createFrameGate } from './framegate.js';
@@ -75,6 +75,16 @@ import { createAchievements } from './achievements.js';
 import { createWeatherToggle } from './weather-toggle.js';
 let rainStreet, islandReveal, letterKey, streetProps, achievements, weatherToggle;
 import { localVertices, envelopeDock, productTransit } from './transit.js';
+
+/* 站点级文案：从 data.js 的 SITE 写入顶栏 / 开场画面 / 浏览器标签页 */
+(function applySiteCopy() {
+  const setText = (sel, text) => { const el = document.querySelector(sel); if (el) el.textContent = text; };
+  document.title = SITE.title;
+  setText('.brand-cn', SITE.brandCn);
+  setText('.brand-sub', SITE.brandSub);
+  setText('#boot-mark', SITE.bootMark);
+  setText('#boot-note', SITE.bootNote);
+})();
 
 /** the .blend's own object names, as measured by the exporter */
 const ROLE = manifest.roles;
